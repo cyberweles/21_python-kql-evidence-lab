@@ -1,0 +1,10 @@
+// Audit group changes evidence (mirrors python/analyze_audit.py)
+let Lookback = 7d;
+AuditLogs
+| where TimeGenerated > ago(60d)
+| where OperationName in ("Add member to group", "Remove member from group")
+| extend GroupName = tostring(TargetResources[0].displayName)
+| where GroupName has "GLOBAL_ADMIN" or GroupName has "PRIV"
+| where TimeGenerated >= ago(Lookback)
+| project TimeGenerated, OperationName, GroupName, InitiatedBy=tostring(InitiatedBy.user.userPrincipalName), UserType=tostring(InitiatedBy.user.userType)
+| order by TimeGenerated desc

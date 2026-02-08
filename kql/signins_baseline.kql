@@ -1,0 +1,8 @@
+// Sign-ins baseline (mirrors python/analyze_signins.py)
+let Lookback = 14d;
+SigninLogs
+| where TimeGenerated > ago(60d)
+| summarize LastSeen=max(TimeGenerated) by UserPrincipalName, UserType
+| extend DaysSinceLastSeen = datetime_diff("day", now(), LastSeen)
+| where LastSeen < ago(Lookback)
+| order by LastSeen asc
